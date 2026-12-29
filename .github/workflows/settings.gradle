@@ -15,4 +15,18 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "PoolGuide"
+
+def repositoryRoot = settingsDir.parentFile.parentFile
+def appBuildFiles = fileTree(repositoryRoot) {
+    include "**/app/build.gradle"
+}.files.sort { it.absolutePath }
+
+if (appBuildFiles.isEmpty()) {
+    throw new GradleException("Nie znaleziono pliku app/build.gradle")
+}
+
+def actualAppDirectory = appBuildFiles.first().parentFile
+println "Znaleziono modul app: " + actualAppDirectory
+
 include ":app"
+project(":app").projectDir = actualAppDirectory
