@@ -29,15 +29,20 @@ if (appBuildFiles.isEmpty()) {
 def actualAppDirectory = appBuildFiles.first().parentFile
 println "Znaleziono modul app: " + actualAppDirectory
 
-def rootBuildFiles = fileTree(settingsDir) {
-    include "build.gradle"
-}.files
+def rootBuildFiles = fileTree(repositoryRoot) {
+    include "**/build.gradle"
+    exclude "**/app/build.gradle"
+    exclude "**/build/**"
+}.files.findAll { file ->
+    file.text.contains("com.android.application")
+}.sort { it.absolutePath }
 
 if (rootBuildFiles.isEmpty()) {
     throw new GradleException("Nie znaleziono glownego pliku build.gradle")
 }
 
 rootProject.buildFileName = rootBuildFiles.first().absolutePath
+println "Znaleziono glowny build.gradle: " + rootBuildFiles.first()
 
 include ":app"
 project(":app").projectDir = actualAppDirectory
